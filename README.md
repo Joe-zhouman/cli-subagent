@@ -24,7 +24,7 @@ claude plugin marketplace add Joe-zhouman/cli-subagent
 claude plugin install cli-subagent@joe-zhouman
 ```
 
-本地开发时，可以在仓库根目录用 `claude plugin marketplace add .` 替换第一条命令；同一市场名称只保留一个来源。安装后新开 Claude Code 会话，`delegate` 技能按任务描述自动调用（例如「用 Pi 检查当前项目的测试入口，不修改文件」），`setup` 技能仅由用户手动调用。插件安装不会安装目标 CLI 或替它们登录；手动 `setup` 技能在用户确认后可按官网命令协助安装。清单可用 `claude plugin validate --strict .` 校验。
+本地开发时，可以在仓库根目录用 `claude plugin marketplace add .` 替换第一条命令；同一市场名称只保留一个来源。安装后新开 Claude Code 会话（或会话内 `/reload-plugins`），`delegate` 技能按任务描述自动调用（例如「用 Pi 检查当前项目的测试入口，不修改文件」），也可用 `/cli-subagent:delegate` 手动调用；`setup` 技能仅由用户通过 `/cli-subagent:setup` 手动调用。插件安装不会安装目标 CLI 或替它们登录；手动 `setup` 技能在用户确认后可按官网命令协助安装。清单可用 `claude plugin validate --strict .` 校验。适用版本：本机实测 Claude Code 2.1.181（需支持插件市场，最低版本未逐一确认）。
 
 ## 从源码运行
 
