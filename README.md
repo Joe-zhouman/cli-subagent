@@ -42,6 +42,7 @@ node $cli run pi "说明当前项目的测试入口" --dry-run
 node $cli setup agy --permission sandbox
 node $cli setup pi --model "provider/model" --effort high --permission readonly
 node $cli setup codebuddy --permission plan
+node $cli setup codebuddy --permission dangerously-skip-permissions
 node $cli setup pi --effort inherit
 node $cli setup codebuddy --reset
 ```

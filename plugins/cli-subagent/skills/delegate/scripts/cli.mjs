@@ -15,7 +15,7 @@ const windows = process.platform === 'win32';
 const choices = {
   agy: { permission: 'plan accept-edits auto sandbox bypass', effort: 'none low medium high xhigh max' },
   pi: { permission: 'readonly no-tools', effort: 'off minimal low medium high xhigh max' },
-  codebuddy: { permission: 'default plan acceptEdits dontAsk auto bypassPermissions', effort: 'minimal low medium high xhigh max' },
+  codebuddy: { permission: 'default plan acceptEdits dontAsk auto bypassPermissions dangerously-skip-permissions', effort: 'minimal low medium high xhigh max' },
 };
 const help = `cli-subagent · node scripts/cli.mjs <命令> [参数]
   doctor                           检查三个 CLI 的安装与版本
@@ -33,7 +33,7 @@ run / resume 支持 --file UTF8文件 或 --file - 从标准输入读取，替�
 --bg 立即返回任务 ID。默认前台等待。wait 超时只结束等待，任务超时则终止进程。
 --dry-run 预览原生命令参数，不执行。可用 setup 的三个字段单次覆盖，不写回。
 所有命令输出 JSON（帮助除外）。退出码 0 成功，1 任务未成功，2 用法或本地错误。
-未配置的字段沿用 CLI 自身行为。bypass 和 bypassPermissions 会放宽权限。
+未配置的字段沿用 CLI 自身行为。bypass、bypassPermissions 和 dangerously-skip-permissions 会放宽权限。
 ${Object.entries(choices).map(([cli,c]) => cli+'\n  permission  '+c.permission+'\n  effort      '+c.effort).join('\n')}
 配置：${config}
 任务：${jobs}`;
@@ -84,7 +84,10 @@ function argsFor(cli, {model,effort,permission}, session) {
   if (effort) args.push(cli === 'pi' ? '--thinking' : '--effort',effort);
   if (permission) {
     if (cli === 'pi') args.push(...(permission === 'readonly' ? ['--tools','read,grep,find,ls'] : ['--no-tools']), '--no-mcp');
-    if (cli === 'codebuddy') args.push('--permission-mode',permission);
+    if (cli === 'codebuddy') {
+      if (permission === 'dangerously-skip-permissions') args.push('--dangerously-skip-permissions');
+      else args.push('--permission-mode', permission);
+    }
     if (cli === 'agy') {
       if (permission === 'sandbox') args.push('--sandbox');
       else if (permission === 'bypass') args.push('--dangerously-skip-permissions');

@@ -16,4 +16,4 @@ node "<脚本>" setup agy --effort inherit
 node "<脚本>" setup codebuddy --reset
 ```
 
-inherit 仅清除对应字段，--reset 清除整个目标 CLI 的默认值。修改前说明 bypass 或 bypassPermissions 会放宽审批。完成后运行 `setup <cli>` 核实并汇报。只写插件的用户级配置，不修改 CLI 自身的设置或凭据。
+inherit 仅清除对应字段，--reset 清除整个目标 CLI 的默认值。修改前说明 bypass、bypassPermissions 或 dangerously-skip-permissions 会放宽审批。完成后运行 `setup <cli>` 核实并汇报。只写插件的用户级配置，不修改 CLI 自身的设置或凭据。

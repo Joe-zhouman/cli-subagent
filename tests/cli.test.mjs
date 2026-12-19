@@ -96,6 +96,9 @@ test('maps native flags without touching unrelated profiles',t => {
   assert.deepEqual(preview('agy').slice(2),['--effort','none','--sandbox']);
   assert.deepEqual(preview('agy','--permission','plan').slice(-2),['--mode','plan']);
   assert.deepEqual(preview('codebuddy').slice(3),['--model','demo','--permission-mode','acceptEdits']);
+  assert.deepEqual(preview('codebuddy','--permission','dangerously-skip-permissions').slice(3),['--model','demo','--dangerously-skip-permissions']);
+  call(['setup','codebuddy','--permission','dangerously-skip-permissions']);
+  assert.deepEqual(call(['setup','codebuddy']),{model:'demo',permission:'dangerously-skip-permissions'});
   assert.deepEqual(preview('pi','--permission','readonly').slice(3),['--tools','read,grep,find,ls','--no-mcp']);
   assert.deepEqual(preview('pi','--permission','no-tools').slice(3),['--no-tools','--no-mcp']);
   call(['setup','agy','--effort','inherit']);

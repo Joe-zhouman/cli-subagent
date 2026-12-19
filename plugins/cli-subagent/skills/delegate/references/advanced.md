@@ -14,7 +14,7 @@ node "<脚本>" resume <id> "核对输出" --permission inherit
 | --- | --- | --- |
 | agy | plan、accept-edits、auto 传给 --mode。sandbox 启用 --sandbox。bypass 传 --dangerously-skip-permissions | --effort |
 | pi | readonly 只启用 read、grep、find、ls。no-tools 禁用工具。两者都带 --no-mcp | --thinking |
-| codebuddy | 原样传给 --permission-mode，包括区分大小写的 acceptEdits、dontAsk、bypassPermissions | --effort |
+| codebuddy | dangerously-skip-permissions 传 --dangerously-skip-permissions；其余原样传给 --permission-mode，包括区分大小写的 acceptEdits、dontAsk、bypassPermissions | --effort |
 
 Pi 的工具筛选不提供操作系统隔离，扩展仍可能执行代码。plan 也不能作为文件系统隔离保证。涉及绕过审批的选项只在用户明确指定时使用。CLI 拒绝操作时报告原因，禁止自动切换为宽松模式。
 
