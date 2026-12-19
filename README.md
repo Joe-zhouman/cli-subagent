@@ -4,7 +4,7 @@
 
 ## 安装到 Codex
 
-需要支持插件市场的 Codex CLI、Git，以及已加入 PATH 的 Node.js 和目标 CLI。在任意目录运行：
+需要支持插件市场的 Codex CLI、Git，以及可运行的 Node.js 和目标 CLI。在任意目录运行：
 
 ```powershell
 codex plugin marketplace add Joe-zhouman/cli-subagent --ref main
@@ -49,6 +49,20 @@ node $cli setup codebuddy --reset
 
 将 provider/model 换成实际模型。首次使用无需设置，插件不会主动指定模型、推理强度或权限。每次只更新传入字段。配置位于 `~/.cli-subagent/config.json`，跨项目共享。设置技能声明禁止隐式调用，具体由宿主执行。单次覆盖和权限含义见[进阶调用](plugins/cli-subagent/skills/delegate/references/advanced.md)。
 
+## 指定启动程序和环境变量
+
+目标 CLI 不在 PATH 时可以直接设置绝对路径。使用 NVM 时，可以指定 Node 和入口文件，也可以只给某个 CLI 补充 PATH。
+
+```powershell
+node $cli setup agy --command 'D:\Tools\agy.exe'
+node $cli setup pi --command 'D:\Node 22\node.exe' --arg 'D:\Tools\pi\cli.js'
+node $cli setup codebuddy --prepend-path 'D:\Tools\npm' --env 'LANG=zh_CN.UTF-8'
+node $cli setup pi --env-from 'OPENAI_API_KEY=MY_PI_KEY'
+node $cli doctor pi
+```
+
+以上路径仅为示例。`--env-from` 只保存来源名，适合密钥。`--env` 明文保存普通值。固定参数和环境设置只通过 setup 配置。若 Node 本身不在 PATH，使用 `& "D:\Node 22\node.exe" $cli doctor` 启动脚本。详见[启动方式、NVM 与清除设置](plugins/cli-subagent/skills/setup/references/launch.md)。
+
 ## 编排示例
 
 下例从 PowerShell 同时启动两个独立任务，再收集结果。默认会使用各自已有的权限。处理敏感项目时先确认服务和可访问范围。
@@ -66,7 +80,7 @@ node $cli resume $b.id "列出最优先补的三个测试"
 - `status ID` 查询状态，`cancel ID` 请求终止进程树，不会撤销已写入的文件。`run --timeout 120` 限制执行时长，`wait --timeout 120` 仅限制本次等待。默认不限时。
 - `resume` 需要成功结果中有原生 session，工作目录和 CLI 沿用原任务。会话被原生 CLI 清除后无法恢复。多个任务有依赖时，检查前置任务 state 为 done，再把必要的 reply 传给下一步。
 - `~/.cli-subagent/jobs` 保存任务参数、目录、会话 ID、回复或错误片段，可能含敏感信息。任务原文通过进程间通信传递，目标 CLI 可自行保存会话。记录不会自动删除，清理已完成记录也会移除对应的续接入口。可用环境变量 `CLI_SUBAGENT_HOME` 指向独立的绝对路径。
-- 输出 JSON。done 表示收到正常回复，仍需核实实际工作。failed、timeout、cancelled、output_limit、lost 分别表示失败、超时、取消、输出超过限制、后台进程丢失。若提示缺少 CLI，请检查 PATH。Windows 支持 exe 和标准 npm cmd 启动器。
+- 输出 JSON。done 表示收到正常回复，仍需核实实际工作。failed、timeout、cancelled、output_limit、lost 分别表示失败、超时、取消、输出超过限制、后台进程丢失。若提示缺少 CLI，请检查启动配置。Windows 支持 exe 和标准 npm cmd、ps1 启动器。
 
 ## 验证与来源
 
