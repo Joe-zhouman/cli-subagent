@@ -1,6 +1,6 @@
 # cli-subagent
 
-用一个 Node.js 脚本调用本机已安装并登录的 agy、Pi 和 CodeBuddy。需要 Node.js 22 或更新版本，无需 npm install。插件包含通用清单和 Codex 清单。
+用一个 Node.js 脚本调用本机已安装并登录的 agy、Pi 和 CodeBuddy。需要 Node.js 22 或更新版本，无需 npm install。插件包含通用清单、Codex 清单、Claude Code 清单与 DSH 适配。
 
 ## 安装到 Codex
 
@@ -14,6 +14,17 @@ codex plugin add cli-subagent@joe-zhouman
 安装后新开 Codex 会话，在技能选择器中选择 `cli-subagent:delegate` 或 `cli-subagent:setup`。例如，输入「用 Pi 检查当前项目的测试入口，不修改文件」。设置技能仅供手动调用。插件安装不会安装目标 CLI 或替它们登录；手动 `setup` 技能会先检测目标 CLI，未找到时先询问本机是否已安装，用户同意后按官网命令协助安装。
 
 本地开发时，可以在仓库根目录用 `codex plugin marketplace add .` 替换第一条命令。同一市场名称只选一个来源。市场配置见 [.agents/plugins/marketplace.json](.agents/plugins/marketplace.json)。目录遵循 [Codex 插件打包指南](https://developers.openai.com/plugins/build/plugins) 和 [Agent Skills 规范](https://agentskills.io/specification)。
+
+## 安装到 Claude Code
+
+在 Claude Code 2.1.181 上验证清单可被识别（`claude plugin validate --strict` 通过，`claude plugin details` 列出 `delegate`、`setup` 两个技能）。需要支持插件市场的 Claude Code、Git，以及可运行的 Node.js 和目标 CLI。在任意目录运行：
+
+```powershell
+claude plugin marketplace add Joe-zhouman/cli-subagent
+claude plugin install cli-subagent@joe-zhouman
+```
+
+本地开发时，可以在仓库根目录用 `claude plugin marketplace add .` 替换第一条命令；同一市场名称只保留一个来源。安装后新开 Claude Code 会话，`delegate` 技能按任务描述自动调用（例如「用 Pi 检查当前项目的测试入口，不修改文件」），`setup` 技能仅由用户手动调用。插件安装不会安装目标 CLI 或替它们登录；手动 `setup` 技能在用户确认后可按官网命令协助安装。清单可用 `claude plugin validate --strict .` 校验。
 
 ## 从源码运行
 
@@ -86,7 +97,7 @@ node $cli resume $b.id "列出最优先补的三个测试"
 
 ## 验证与来源
 
-`node --test tests/cli.test.mjs` 使用临时目录和模拟 CLI，不访问模型。运行 `node --test tests/live.test.mjs` 默认跳过联网测试。设置 `$env:CLI_SUBAGENT_LIVE="1"` 后运行该测试会向每个 CLI 发出两次真实请求，消耗账户额度并留下原生会话。测试从临时目录发起，不读取插件的日常默认配置。
+`node --test tests/cli.test.mjs tests/dsh.test.mjs tests/plugins.test.mjs` 使用临时目录和模拟 CLI，不访问模型。运行 `node --test tests/live.test.mjs` 默认跳过联网测试。设置 `$env:CLI_SUBAGENT_LIVE="1"` 后运行该测试会向每个 CLI 发出两次真实请求，消耗账户额度并留下原生会话。测试从临时目录发起，不读取插件的日常默认配置。
 
 任务 ID、异步收集与原生会话续接借鉴 [Cospan](https://github.com/keli-wen/cospan)。[Pi 适配参考](https://github.com/kj1534/cospan/blob/master/src/runtime/drivers/pi.mjs)使用 JSON 事件流。CodeBuddy 适配根据本机命令行接口实现。运行时不依赖 Cospan 或 Orca。
 

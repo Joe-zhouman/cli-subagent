@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cli-subagent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "通过本地脚本调度 agy、Pi 和 CodeBuddy，支持后台任务与会话续接。"
 }

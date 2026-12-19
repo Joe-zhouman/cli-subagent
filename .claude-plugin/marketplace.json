@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "joe-zhouman",
+  "description": "Joe-zhouman 的 Claude Code 插件市场。",
+  "owner": {
+    "name": "Joe-zhouman",
+    "email": "man.man.man.man.a@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "cli-subagent",
+      "source": "./plugins/cli-subagent",
+      "version": "0.3.0",
+      "description": "通过本地脚本调度 agy、Pi 和 CodeBuddy，支持后台任务与会话续接。"
+    }
+  ]
+}
