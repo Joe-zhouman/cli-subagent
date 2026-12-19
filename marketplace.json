@@ -1,0 +1,20 @@
+{
+  "name": "joe-zhouman",
+  "description": "Joe-zhouman 的 ZCode 插件市场。",
+  "plugins": [
+    {
+      "name": "cli-subagent",
+      "source": "./plugins/cli-subagent",
+      "version": "0.3.0",
+      "description": "通过本地脚本调度 agy、Pi 和 CodeBuddy，支持后台任务与会话续接。",
+      "displayName": "CLI Subagent",
+      "displayName_i18n": {
+        "zh-CN": "CLI 子代理"
+      },
+      "description_i18n": {
+        "zh-CN": "通过本地脚本调度 agy、Pi 和 CodeBuddy，支持后台任务与会话续接。"
+      },
+      "category": "developer-tools"
+    }
+  ]
+}

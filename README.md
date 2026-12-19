@@ -1,6 +1,6 @@
 # cli-subagent
 
-用一个 Node.js 脚本调用本机已安装并登录的 agy、Pi 和 CodeBuddy。需要 Node.js 22 或更新版本，无需 npm install。插件包含通用清单、Codex 清单、Claude Code 清单与 DSH 适配。
+用一个 Node.js 脚本调用本机已安装并登录的 agy、Pi 和 CodeBuddy。需要 Node.js 22 或更新版本，无需 npm install。插件包含通用清单、Codex 清单、Claude Code 清单与 ZCode 清单，以及 DSH 适配。
 
 ## 安装到 Codex
 
@@ -25,6 +25,25 @@ claude plugin install cli-subagent@joe-zhouman
 ```
 
 本地开发时，可以在仓库根目录用 `claude plugin marketplace add .` 替换第一条命令；同一市场名称只保留一个来源。安装后新开 Claude Code 会话（或会话内 `/reload-plugins`），`delegate` 技能按任务描述自动调用（例如「用 Pi 检查当前项目的测试入口，不修改文件」），也可用 `/cli-subagent:delegate` 手动调用；`setup` 技能仅由用户通过 `/cli-subagent:setup` 手动调用。插件安装不会安装目标 CLI 或替它们登录；手动 `setup` 技能在用户确认后可按官网命令协助安装。清单可用 `claude plugin validate --strict .` 校验。适用版本：本机实测 Claude Code 2.1.181（需支持插件市场，最低版本未逐一确认）。
+## 安装到 ZCode
+
+在 ZCode Desktop 4.2.1（随附 zcode CLI 0.18.4）上验证。仓库根目录包含 ZCode 市场清单 [marketplace.json](marketplace.json) 与插件清单 [plugins/cli-subagent/.zcode-plugin/plugin.json](plugins/cli-subagent/.zcode-plugin/plugin.json)，复用 `skills/delegate`、`skills/setup`。
+
+界面安装：打开 **插件市场 / Plugin Marketplace** → **添加 / Add** → **添加插件市场 / Add Plugin Marketplace**，粘贴本仓库根目录（或 GitHub 仓库地址）；在 **个人 / Personal** 中找到市场 `joe-zhouman` 下的 `CLI Subagent` 并安装，然后在 **设置 → 插件** 中启用。
+
+命令行安装（使用 ZCode 随附的 zcode CLI）：
+
+```powershell
+zcode plugins validate .
+zcode plugins marketplace add Joe-zhouman/cli-subagent
+zcode plugins install cli-subagent@joe-zhouman
+```
+
+本地开发时可用仓库根目录替换第一条命令中的仓库地址；修改清单后先 `zcode plugins marketplace update joe-zhouman`，再 `zcode plugins update cli-subagent`。
+
+安装后新开 ZCode 任务，在技能选择器选择或直接描述任务让模型调用 `delegate` 技能（例如「用 Pi 检查当前项目的测试入口，不修改文件」）；`setup` 技能仅由用户手动调用。插件安装不会安装目标 CLI 或替它们登录；手动 `setup` 技能在用户确认后可按官网命令协助安装。清单可用 `zcode plugins validate .` 校验。
+
+Windows 桌面安装目录里随附的 CLI 位于 `resources\glm\zcode.cjs`，可用 Node 直接运行；直接运行该文件时需设置 `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` 与 `ZCODE_PERSONAL_PROVIDER_CONFIG_FILE` 指向内置/个人 provider 配置。若已通过官方方式安装 `zcode` 命令，直接使用上面的 `zcode plugins ...` 命令即可。
 
 ## 从源码运行
 
@@ -97,7 +116,7 @@ node $cli resume $b.id "列出最优先补的三个测试"
 
 ## 验证与来源
 
-`node --test tests/cli.test.mjs tests/dsh.test.mjs tests/plugins.test.mjs` 使用临时目录和模拟 CLI，不访问模型。运行 `node --test tests/live.test.mjs` 默认跳过联网测试。设置 `$env:CLI_SUBAGENT_LIVE="1"` 后运行该测试会向每个 CLI 发出两次真实请求，消耗账户额度并留下原生会话。测试从临时目录发起，不读取插件的日常默认配置。
+`node --test tests/cli.test.mjs tests/dsh.test.mjs tests/plugins.test.mjs tests/zcode.test.mjs` 使用临时目录和模拟 CLI，不访问模型。运行 `node --test tests/live.test.mjs` 默认跳过联网测试。设置 `$env:CLI_SUBAGENT_LIVE="1"` 后运行该测试会向每个 CLI 发出两次真实请求，消耗账户额度并留下原生会话。测试从临时目录发起，不读取插件的日常默认配置。
 
 任务 ID、异步收集与原生会话续接借鉴 [Cospan](https://github.com/keli-wen/cospan)。[Pi 适配参考](https://github.com/kj1534/cospan/blob/master/src/runtime/drivers/pi.mjs)使用 JSON 事件流。CodeBuddy 适配根据本机命令行接口实现。运行时不依赖 Cospan 或 Orca。
 
