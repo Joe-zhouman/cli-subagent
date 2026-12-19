@@ -1,0 +1,5 @@
+interface:
+  display_name: "设置 CLI 默认值"
+  short_description: "查看或修改本机 agy、Pi 和 CodeBuddy 的默认配置"
+policy:
+  allow_implicit_invocation: false

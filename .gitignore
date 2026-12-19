@@ -1,0 +1,4 @@
+*.zip
+.cli-subagent/
+node_modules/
+.env*
