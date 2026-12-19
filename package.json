@@ -1,0 +1,20 @@
+{
+  "name": "cli-subagent",
+  "version": "0.1.1",
+  "description": "Delegate local CLI tasks from DeepSeek Harness",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dsh",
+    "plugins/cli-subagent/skills"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./dsh/cordis.patch.yml"
+    }
+  }
+}
