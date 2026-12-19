@@ -101,3 +101,42 @@ test('maps native flags without touching unrelated profiles',t => {
   call(['setup','agy','--effort','inherit']);
   assert.deepEqual(call(['setup','agy']),{permission:'sandbox'});
 });
+test('custom Node, fixed arguments, env references and resume without PATH',t => {
+  const dir = mkdtempSync(join(tmpdir(),'launch 测试 '));
+  t.after(() => rmSync(dir,{recursive:true,force:true,maxRetries:4}));
+  const wrapper = join(dir,'example cli.cjs');
+  writeFileSync(wrapper,`
+    const args = process.argv.slice(2);
+    if (args[0] !== '--profile' || args[1] !== 'with space' ||
+        process.env.VALUE !== 'a=b' || process.env.KEY !== 'unique-secret') process.exit(9);
+    if (args.includes('--version')) console.log('1.2.3');
+    else console.log(JSON.stringify({session_id:'abc',result:args.includes('--resume')?'second':'first'}));
+  `);
+  const env = {...process.env,CLI_SUBAGENT_HOME:dir,SOURCE:'unique-secret'};
+  for (const k in env) if (k.toUpperCase() === 'PATH') delete env[k];
+  env.PATH = '';
+  function call(args,status=0) {
+    const r = spawnSync(process.execPath,[script,...args],{env,encoding:'utf8',timeout:8000});
+    assert.equal(r.status,status,r.stderr || r.stdout);
+    assert.doesNotMatch(r.stdout,/unique-secret|a=b/);
+    return JSON.parse(r.stdout || r.stderr);
+  }
+  const setup = ['setup','codebuddy'];
+  call([...setup,'--command',process.execPath,'--arg',wrapper,'--arg=--profile','--arg','with space',
+    '--env','VALUE=a=b','--env-from','KEY=SOURCE']);
+  call([...setup,'--effort','high']);
+  assert.equal(call(['doctor','codebuddy'])[0].version,'1.2.3');
+  const job = call(['run','codebuddy','test']);
+  assert.equal(job.reply,'first');
+  assert.equal(call(['resume',job.id,'again']).reply,'second');
+  assert.deepEqual(call(['setup','agy']),{});
+  delete env.SOURCE;
+  assert.match(call(['doctor','codebuddy'],1)[0].error,/SOURCE/);
+  call([...setup,'--unset-env','KEY','--unset-env','VALUE','--command','inherit']);
+  assert.deepEqual(call(setup),{effort:'high'});
+  call([...setup,'--command','./local'],2);
+  call([...setup,'--command','.\\local'],2);
+  call([...setup,'--prepend-path',dir]);
+  assert.deepEqual(call([...setup,'--clear-path']),{effort:'high'});
+  call(['run','pi','test','--command','foo'],2);
+});

@@ -1,6 +1,6 @@
 {
   "name": "cli-subagent",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "通过本地脚本调度 agy、Pi 和 CodeBuddy，支持后台任务与会话续接。",
   "skills": "./skills/"
 }

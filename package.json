@@ -1,6 +1,6 @@
 {
   "name": "cli-subagent",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Delegate local CLI tasks from DeepSeek Harness",
   "private": true,
   "type": "module",
