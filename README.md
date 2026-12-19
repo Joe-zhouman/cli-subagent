@@ -1,14 +1,35 @@
 # cli-subagent
 
-用一个 Node.js 脚本调用本机已安装并登录的 agy、Pi 和 CodeBuddy。需要 Node.js 22 或更新版本，无需 npm install。插件包含通用清单和 Codex 清单。直接在本目录执行以下命令即可使用脚本。
+用一个 Node.js 脚本调用本机已安装并登录的 agy、Pi 和 CodeBuddy。需要 Node.js 22 或更新版本，无需 npm install。插件包含通用清单和 Codex 清单。
+
+## 安装到 Codex
+
+需要支持插件市场的 Codex CLI、Git，以及已加入 PATH 的 Node.js 和目标 CLI。在任意目录运行：
+
+```powershell
+codex plugin marketplace add Joe-zhouman/cli-subagent --ref main
+codex plugin add cli-subagent@joe-zhouman
+```
+
+安装后新开 Codex 会话，在技能选择器中选择 `cli-subagent:delegate` 或 `cli-subagent:setup`。例如，输入「用 Pi 检查当前项目的测试入口，不修改文件」。设置技能仅供手动调用。插件安装不会安装目标 CLI 或替它们登录。
+
+本地开发时，可以在仓库根目录用 `codex plugin marketplace add .` 替换第一条命令。同一市场名称只选一个来源。市场配置见 [.agents/plugins/marketplace.json](.agents/plugins/marketplace.json)。目录遵循 [Codex 插件打包指南](https://developers.openai.com/plugins/build/plugins) 和 [Agent Skills 规范](https://agentskills.io/specification)。
+
+## 从源码运行
+
+下面的 PowerShell 示例均在仓库根目录执行。脚本和参考文档随 [delegate](plugins/cli-subagent/skills/delegate/SKILL.md) 技能分发，[setup](plugins/cli-subagent/skills/setup/SKILL.md) 复用同一个脚本。
+
+```powershell
+$cli = "./plugins/cli-subagent/skills/delegate/scripts/cli.mjs"
+```
 
 ## 首次使用
 
 ```powershell
-node scripts/cli.mjs doctor
-node scripts/cli.mjs --help
-node scripts/cli.mjs setup
-node scripts/cli.mjs run pi "说明当前项目的测试入口" --dry-run
+node $cli doctor
+node $cli --help
+node $cli setup
+node $cli run pi "说明当前项目的测试入口" --dry-run
 ```
 
 `doctor` 检查版本。去掉 `--dry-run` 才会向目标 CLI 提交任务，可能消耗对应账户额度。工作目录默认为调用脚本时所在的目录。脚本通过标准输入传递任务，支持中文、多行和引号。
@@ -18,26 +39,26 @@ node scripts/cli.mjs run pi "说明当前项目的测试入口" --dry-run
 可手动调用插件的 `setup` 技能，也可直接运行命令。以下示例按需选择。
 
 ```powershell
-node scripts/cli.mjs setup agy --permission sandbox
-node scripts/cli.mjs setup pi --model "provider/model" --effort high --permission readonly
-node scripts/cli.mjs setup codebuddy --permission plan
-node scripts/cli.mjs setup pi --effort inherit
-node scripts/cli.mjs setup codebuddy --reset
+node $cli setup agy --permission sandbox
+node $cli setup pi --model "provider/model" --effort high --permission readonly
+node $cli setup codebuddy --permission plan
+node $cli setup pi --effort inherit
+node $cli setup codebuddy --reset
 ```
 
-将 provider/model 换成实际模型。首次使用无需设置，插件不会主动指定模型、推理强度或权限。每次只更新传入字段。配置位于 `~/.cli-subagent/config.json`，跨项目共享。设置技能声明禁止隐式调用，具体由宿主执行。单次覆盖和权限含义见[进阶调用](skills/delegate/references/advanced.md)。
+将 provider/model 换成实际模型。首次使用无需设置，插件不会主动指定模型、推理强度或权限。每次只更新传入字段。配置位于 `~/.cli-subagent/config.json`，跨项目共享。设置技能声明禁止隐式调用，具体由宿主执行。单次覆盖和权限含义见[进阶调用](plugins/cli-subagent/skills/delegate/references/advanced.md)。
 
 ## 编排示例
 
 下例从 PowerShell 同时启动两个独立任务，再收集结果。默认会使用各自已有的权限。处理敏感项目时先确认服务和可访问范围。
 
 ```powershell
-$a = node scripts/cli.mjs run agy "只读检查文档中的过期路径" --bg | ConvertFrom-Json
-$b = node scripts/cli.mjs run codebuddy "只读检查测试覆盖范围" --bg | ConvertFrom-Json
-node scripts/cli.mjs list
-node scripts/cli.mjs wait $a.id
-node scripts/cli.mjs wait $b.id
-node scripts/cli.mjs resume $b.id "列出最优先补的三个测试"
+$a = node $cli run agy "只读检查文档中的过期路径" --bg | ConvertFrom-Json
+$b = node $cli run codebuddy "只读检查测试覆盖范围" --bg | ConvertFrom-Json
+node $cli list
+node $cli wait $a.id
+node $cli wait $b.id
+node $cli resume $b.id "列出最优先补的三个测试"
 ```
 
 - `run` 默认前台等待。后台任务由独立进程管理，不需要常驻服务。每个任务启动一个 CLI，调用方控制并发数。并行写入请用独立目录。
@@ -48,6 +69,6 @@ node scripts/cli.mjs resume $b.id "列出最优先补的三个测试"
 
 ## 验证与来源
 
-`node --test tests/cli.test.mjs` 使用临时目录和模拟 CLI，不访问模型。真实安装可用 doctor 和各自的 --help 检查。
+`node --test tests/cli.test.mjs` 使用临时目录和模拟 CLI，不访问模型。运行 `node --test tests/live.test.mjs` 默认跳过联网测试。设置 `$env:CLI_SUBAGENT_LIVE="1"` 后运行该测试会向每个 CLI 发出两次真实请求，消耗账户额度并留下原生会话。测试从临时目录发起，不读取插件的日常默认配置。
 
 任务 ID、异步收集与原生会话续接借鉴 [Cospan](https://github.com/keli-wen/cospan)。[Pi 适配参考](https://github.com/kj1534/cospan/blob/master/src/runtime/drivers/pi.mjs)使用 JSON 事件流。CodeBuddy 适配根据本机命令行接口实现。运行时不依赖 Cospan 或 Orca。

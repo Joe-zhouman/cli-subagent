@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../scripts/cli.mjs',import.meta.url));
+const script = fileURLToPath(new URL('../plugins/cli-subagent/skills/delegate/scripts/cli.mjs',import.meta.url));
 const win = process.platform === 'win32';
 const fake = `#!/usr/bin/env node
 const fs = require('node:fs');
@@ -14,6 +14,7 @@ const cli = require('node:path').basename(process.argv[1],'.cjs');
 const prompt = fs.readFileSync(0,'utf8');
 const say = value => console.log(JSON.stringify(value));
 if (prompt === 'slow') setTimeout(() => {},20000);
+else if (prompt === 'missing') say([{type:'message',text:'private'}]);
 else if (prompt === 'bad') say({is_error:true,result:'denied'});
 else if (prompt === 'crash') process.exit(7);
 else if (cli === 'agy') say({conversation_id:'agy-1',status:'DONE',response:prompt});
@@ -21,7 +22,7 @@ else if (cli === 'pi') {
   say({type:'session',id:'pi-1'});
   say({type:'message_end',message:{role:'assistant',content:[{type:'thinking',text:'hidden'},{type:'text',text:prompt}],stopReason:'stop'}});
   say({type:'agent_settled',aborted:prompt === 'abort'});
-} else say({session_id:'cb-1',subtype:'success',result:prompt});
+} else say([{type:'message',text:'private'},{type:'result',session_id:'cb-1',subtype:'success',result:prompt}]);
 `;
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(),'cli 测试 '));
@@ -79,6 +80,9 @@ test('background, bounded wait, cancellation and timeout',t => {
 });
 test('protocol and process errors',t => {
   const call = fixture(t);
+  const missing = call(['run','codebuddy','missing'],1);
+  assert.equal(missing.state,'failed');
+  assert.ok(!JSON.stringify(missing).includes('private'));
   assert.equal(call(['run','codebuddy','bad'],1).error,'denied');
   assert.equal(call(['run','pi','abort'],1).state,'failed');
   assert.equal(call(['run','agy','crash'],1).exitCode,7);

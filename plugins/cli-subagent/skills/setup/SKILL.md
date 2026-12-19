@@ -4,7 +4,7 @@ description: 用户手动设置或查看 cli-subagent 的本机默认值。
 disable-model-invocation: true
 ---
 
-仅在用户主动调用时执行。从当前技能目录定位 `../../scripts/cli.mjs`，下文用 `<脚本>` 代表绝对路径。
+仅在用户主动调用时执行。从当前技能目录定位 `../delegate/scripts/cli.mjs`，下文用 `<脚本>` 代表绝对路径。
 
 先执行 `node "<脚本>" setup` 查看已有默认值，执行 `node "<脚本>" --help` 获取各 CLI 的取值。用户未指定要修改的字段时，列出当前设置并询问目标 CLI 和想改的值。不要替用户挑选模型或放宽权限。
 

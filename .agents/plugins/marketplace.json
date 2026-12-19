@@ -1,0 +1,12 @@
+{
+  "name": "joe-zhouman",
+  "interface": { "displayName": "Joe-zhouman Plugins" },
+  "plugins": [
+    {
+      "name": "cli-subagent",
+      "source": { "source": "local", "path": "./plugins/cli-subagent" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

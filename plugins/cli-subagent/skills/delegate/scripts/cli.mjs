@@ -109,12 +109,17 @@ function parseReply(cli, raw) {
     check(last && !['error','aborted','length','toolUse'].includes(last.stopReason), last?.errorMessage || 'Pi 未正常结束：'+(last?.stopReason || '无回复'));
     return {session, reply:last.content.filter(b => b.type === 'text').map(b => b.text).join('\n')};
   }
-  const data = JSON.parse(raw);
+  let data;
+  try { data = JSON.parse(raw); }
+  catch { throw new Error(cli+' 返回了无效 JSON'); }
   if (cli === 'agy') {
     const body = data.result ?? data;
     check(!body.error && body.status !== 'ERROR', body.error?.message || body.error || 'agy 请求失败');
     return {session:body.conversation_id, reply:body.response};
   }
+  // CodeBuddy can return a transcript. Only extract its terminal result.
+  if (Array.isArray(data)) data = data.findLast(event => event?.type === 'result');
+  check(data && typeof data === 'object', 'CodeBuddy 缺少最终结果事件');
   check(!data.is_error && !data.error && (!data.subtype || data.subtype === 'success'), data.result || data.error?.message || data.error || 'CodeBuddy 请求失败');
   return {session:data.session_id,reply:data.result};
 }
@@ -185,7 +190,7 @@ async function worker({job,prompt,timeout}) {
   } catch (error) {
     job.state = reason || 'failed';
     job.error = error.message;
-    if (stderr || stdout) job.diagnostic = (stderr || stdout).slice(-2000);
+    if (stderr) job.diagnostic = stderr.slice(-2000);
   } finally {
     clearInterval(timer);
     job.finished = new Date().toISOString();
