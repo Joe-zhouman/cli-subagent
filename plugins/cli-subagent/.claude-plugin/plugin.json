@@ -1,0 +1,11 @@
+{
+  "name": "cli-subagent",
+  "version": "0.3.0",
+  "description": "通过本地脚本调度 agy、Pi 和 CodeBuddy，支持后台任务与会话续接。",
+  "author": {
+    "name": "Joe-zhouman",
+    "url": "https://github.com/Joe-zhouman"
+  },
+  "homepage": "https://github.com/Joe-zhouman/cli-subagent",
+  "repository": "https://github.com/Joe-zhouman/cli-subagent"
+}
