@@ -72,3 +72,15 @@ node $cli resume $b.id "列出最优先补的三个测试"
 `node --test tests/cli.test.mjs` 使用临时目录和模拟 CLI，不访问模型。运行 `node --test tests/live.test.mjs` 默认跳过联网测试。设置 `$env:CLI_SUBAGENT_LIVE="1"` 后运行该测试会向每个 CLI 发出两次真实请求，消耗账户额度并留下原生会话。测试从临时目录发起，不读取插件的日常默认配置。
 
 任务 ID、异步收集与原生会话续接借鉴 [Cospan](https://github.com/keli-wen/cospan)。[Pi 适配参考](https://github.com/kj1534/cospan/blob/master/src/runtime/drivers/pi.mjs)使用 JSON 事件流。CodeBuddy 适配根据本机命令行接口实现。运行时不依赖 Cospan 或 Orca。
+
+## 安装到 DeepSeek Harness (DSH)
+
+适用于 DSH 0.3.0-rc.4。安装需在 PATH 上提供 pnpm。推荐先从本地检出验证。在仓库根目录运行：
+
+```powershell
+dsh plugin --profile desktop add "$((Get-Location).Path)"
+```
+
+重新打开 DSH Desktop 会话，调用 `cli-subagent-delegate`，例如「用 Pi 只读检查当前项目的测试入口，不修改文件」。`cli-subagent-setup` 只能由用户显式选择。若使用其他 DSH profile，把 desktop 换成相应 profile 名。目标 CLI、登录和 Node.js 22+ 仍需自行准备。
+
+DSH 版只注册技能，复用 Codex 版的脚本和说明，不注册 DSH 原生 subagent provider，也不会修改 CLI 默认权限。运行需要宿主可用的 shell；派发的任务会使用目标 CLI 自己的权限，不要把宿主权限和目标 CLI 权限视为相同。
