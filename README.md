@@ -11,7 +11,7 @@ codex plugin marketplace add Joe-zhouman/cli-subagent --ref main
 codex plugin add cli-subagent@joe-zhouman
 ```
 
-安装后新开 Codex 会话，在技能选择器中选择 `cli-subagent:delegate` 或 `cli-subagent:setup`。例如，输入「用 Pi 检查当前项目的测试入口，不修改文件」。设置技能仅供手动调用。插件安装不会安装目标 CLI 或替它们登录。
+安装后新开 Codex 会话，在技能选择器中选择 `cli-subagent:delegate` 或 `cli-subagent:setup`。例如，输入「用 Pi 检查当前项目的测试入口，不修改文件」。设置技能仅供手动调用。插件安装不会安装目标 CLI 或替它们登录；手动 `setup` 技能会先检测目标 CLI，未找到时先询问本机是否已安装，用户同意后按官网命令协助安装。
 
 本地开发时，可以在仓库根目录用 `codex plugin marketplace add .` 替换第一条命令。同一市场名称只选一个来源。市场配置见 [.agents/plugins/marketplace.json](.agents/plugins/marketplace.json)。目录遵循 [Codex 插件打包指南](https://developers.openai.com/plugins/build/plugins) 和 [Agent Skills 规范](https://agentskills.io/specification)。
 
@@ -48,6 +48,8 @@ node $cli setup codebuddy --reset
 ```
 
 将 provider/model 换成实际模型。首次使用无需设置，插件不会主动指定模型、推理强度或权限。每次只更新传入字段。配置位于 `~/.cli-subagent/config.json`，跨项目共享。设置技能声明禁止隐式调用，具体由宿主执行。单次覆盖和权限含义见[进阶调用](plugins/cli-subagent/skills/delegate/references/advanced.md)。
+
+`setup` 技能会先检测目标 CLI 路径；未检测到时会先询问本机是否已安装，确认未安装并同意后按官网命令协助安装（官方地址：Pi <https://pi.dev/>，CodeBuddy <https://www.codebuddy.ai/cli>，Antigravity CLI <https://antigravity.google/docs/getting-started/?tab=cli>）。模型 ID 不确定时以官网、官方文档或 CLI 自身列表为准，不要猜测。
 
 ## 指定启动程序和环境变量
 
@@ -96,6 +98,6 @@ node $cli resume $b.id "列出最优先补的三个测试"
 dsh plugin --profile desktop add "$((Get-Location).Path)"
 ```
 
-重新打开 DSH Desktop 会话，调用 `cli-subagent-delegate`，例如「用 Pi 只读检查当前项目的测试入口，不修改文件」。`cli-subagent-setup` 只能由用户显式选择。若使用其他 DSH profile，把 desktop 换成相应 profile 名。目标 CLI、登录和 Node.js 22+ 仍需自行准备。
+重新打开 DSH Desktop 会话，调用 `cli-subagent-delegate`，例如「用 Pi 只读检查当前项目的测试入口，不修改文件」。`cli-subagent-setup` 只能由用户显式选择。若使用其他 DSH profile，把 desktop 换成相应 profile 名。目标 CLI 的安装与登录按官网准备（`setup` 技能可先检测并在用户确认后协助安装）；登录完成后按需配置模型。
 
 DSH 版只注册技能，复用 Codex 版的脚本和说明，不注册 DSH 原生 subagent provider，也不会修改 CLI 默认权限。运行需要宿主可用的 shell；派发的任务会使用目标 CLI 自己的权限，不要把宿主权限和目标 CLI 权限视为相同。
